@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic Marketing Digital</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #ffffff;
+      --color-bg-secondary: #f7f8fa;
+      --color-bg-tertiary: #f0f2f5;
+      --color-text-primary: #111827;
+      --color-text-secondary: #6b7280;
+      --color-border: rgba(0,0,0,0.1);
+      --color-border-strong: rgba(0,0,0,0.2);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --primary: #1A3C6B;
+      --primary-light: #D0E8F5;
+      --green: #27AE60;
+      --orange: #E67E22;
+      --red: #E74C3C;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg: #1a1a1a;
+        --color-bg-secondary: #242424;
+        --color-bg-tertiary: #2e2e2e;
+        --color-text-primary: #f1f1f1;
+        --color-text-secondary: #a0a0a0;
+        --color-border: rgba(255,255,255,0.1);
+        --color-border-strong: rgba(255,255,255,0.2);
+        --primary-light: #1e3a55;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--color-bg-tertiary);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Header bar */
+    .topbar {
+      background: var(--primary);
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-logo {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+    }
+    .topbar-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+    }
+
+    /* Progress */
+    .prog-wrap {
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+      padding: .75rem 1.5rem;
+      position: sticky;
+      top: 52px;
+      z-index: 99;
+    }
+    .prog-bar {
+      background: var(--color-bg-tertiary);
+      border-radius: 99px;
+      height: 5px;
+      overflow: hidden;
+      margin-bottom: .4rem;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width .4s ease;
+    }
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+    .mod-dots {
+      display: flex;
+      gap: 5px;
+      margin-top: .4rem;
+    }
+    .mod-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border-strong);
+      transition: background .2s;
+    }
+    .mod-dot.done { background: var(--green); border-color: var(--green); }
+    .mod-dot.active { background: var(--primary); border-color: var(--primary); }
+
+    /* Cards */
+    .card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: .75rem;
+    }
+
+    /* Cover */
+    .cover-hero {
+      text-align: center;
+      padding: 2.5rem 0 1.5rem;
+    }
+    .cover-icon {
+      width: 64px; height: 64px;
+      background: var(--primary);
+      border-radius: 16px;
+      margin: 0 auto 1.25rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cover-hero h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: .5rem;
+    }
+    .cover-hero p {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+      max-width: 480px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text-secondary);
+    }
+
+    /* Form fields */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-size: 14px;
+      color: var(--color-text-primary);
+      background: var(--color-bg);
+      font-family: var(--font);
+      transition: border-color .15s;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+    }
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+
+    /* Module */
+    .mod-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: .25rem;
+    }
+    .mod-sub {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .q-block {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: .75rem;
+    }
+    .q-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: .5rem;
+      line-height: 1.5;
+    }
+    .q-hint {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      font-style: italic;
+      margin-bottom: .75rem;
+      padding: .5rem .75rem;
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--primary);
+    }
+    .q-hint::before { content: "Terrain : "; font-weight: 500; font-style: normal; }
+
+    .score-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: .5rem; }
+    .score-btn {
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--color-text-primary);
+      transition: all .15s;
+      min-width: 40px;
+      text-align: center;
+      font-family: var(--font);
+    }
+    .score-btn:hover { border-color: var(--primary); }
+    .score-btn.sel {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .score-labels {
+      margin-top: .5rem;
+      display: grid;
+      gap: 3px;
+    }
+    .score-label-item {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      line-height: 1.4;
+      padding: 2px 0;
+    }
+    .score-label-item.highlighted {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .obs-label {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin: .75rem 0 4px;
+    }
+
+    /* Navigation buttons */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+    .btn {
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 22px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      font-family: var(--font);
+      transition: all .15s;
+    }
+    .btn:hover { background: var(--color-bg-secondary); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #153060; }
+
+    /* Results */
+    .results-hero {
+      text-align: center;
+      padding: 2rem 0 1.5rem;
+    }
+    .score-big {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .score-denom {
+      font-size: 22px;
+      color: var(--color-text-secondary);
+    }
+    .niveau-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+    .niveau-desc {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      max-width: 500px;
+      margin: .75rem auto 0;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin: 2rem 0 1rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .mod-scores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+    }
+    @media (max-width: 480px) {
+      .mod-scores-grid { grid-template-columns: 1fr; }
+    }
+    .ms-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: .75rem 1rem;
+    }
+    .ms-name { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+    .ms-score { font-size: 16px; font-weight: 600; }
+    .ms-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--color-bg-tertiary);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .ms-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .8s ease;
+    }
+
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    canvas { max-width: 100%; }
+
+    .reco-block {
+      border-left: 3px solid #ccc;
+      padding: .75rem 1rem;
+      margin-bottom: .6rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      border-right: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .reco-block.urgent { border-left-color: var(--red); }
+    .reco-block.important { border-left-color: var(--orange); }
+    .reco-block.utile { border-left-color: var(--green); }
+    .reco-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 4px;
+    }
+    .reco-block.urgent .reco-tag { color: var(--red); }
+    .reco-block.important .reco-tag { color: var(--orange); }
+    .reco-block.utile .reco-tag { color: var(--green); }
+    .reco-text { font-size: 13px; line-height: 1.5; }
+
+    .plan-item {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: .75rem 1rem;
+      margin-bottom: .5rem;
+    }
+    .plan-header {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      margin-bottom: .5rem;
+    }
+    .plan-sem {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .plan-focus { font-size: 13px; font-weight: 600; }
+    .plan-actions { list-style: none; }
+    .plan-actions li {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      padding: 2px 0 2px 14px;
+      position: relative;
+      line-height: 1.4;
+    }
+    .plan-actions li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+    }
+
+    .kpi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .kpi-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--color-bg-secondary);
+      color: var(--color-text-secondary);
+      font-weight: 500;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 12px;
+    }
+    .kpi-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .kpi-table tr:last-child td { border-bottom: none; }
+    .kpi-input {
+      width: 100%;
+      max-width: 110px;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      font-family: var(--font);
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      margin-top: .75rem;
+    }
+    @media (max-width: 480px) { .sign-grid { grid-template-columns: 1fr; } }
+
+    @media print {
+      .topbar, .prog-wrap, .nav-row { display: none !important; }
+      body { background: white; }
+      .card, .q-block, .ms-card, .reco-block, .plan-item { break-inside: avoid; }
+      .screen { display: block !important; }
+      #s-cover, #s-module { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="1" y="10" width="3" height="7" rx="1" fill="white" opacity=".5"/>
+      <rect x="5.5" y="7" width="3" height="10" rx="1" fill="white" opacity=".7"/>
+      <rect x="10" y="4" width="3" height="13" rx="1" fill="white"/>
+      <rect x="14.5" y="8" width="3" height="9" rx="1" fill="white" opacity=".65"/>
+    </svg>
+  </div>
+  <div>
+    <div class="topbar-title">Diagnostic Marketing Digital</div>
+    <div class="topbar-sub">Outil d'audit professionnel — séance 1h30</div>
+  </div>
+</div>
+
+<div class="prog-wrap" id="prog-wrap" style="display:none">
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="prog-meta">
+    <span id="prog-text">Module 1 / 8</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="mod-dots" id="mod-dots"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ÉCRAN COUVERTURE -->
+  <div class="screen active" id="s-cover">
+    <div class="cover-hero">
+      <div class="cover-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="2" y="18" width="5" height="11" rx="2" fill="white" opacity=".5"/>
+          <rect x="10" y="13" width="5" height="16" rx="2" fill="white" opacity=".75"/>
+          <rect x="18" y="7" width="5" height="22" rx="2" fill="white"/>
+          <rect x="26" y="15" width="5" height="14" rx="2" fill="white" opacity=".65"/>
+        </svg>
+      </div>
+      <h1>Diagnostic Marketing Digital</h1>
+      <p>Outil d'audit complet pour TPE, artisans et PME.<br>Séance 1h30 · Résultats et recommandations instantanés.</p>
+      <div class="badge-row">
+        <span class="badge">8 modules</span>
+        <span class="badge">100 points</span>
+        <span class="badge">Score + radar + plan d'action</span>
+        <span class="badge">KPIs J0 / J+60</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:1rem">Informations sur l'entreprise</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="field-label">Nom de l'entreprise *</label>
+          <input type="text" id="ent-nom" placeholder="Ex: Boutique Aminata">
+        </div>
+        <div class="form-field">
+          <label class="field-label">Secteur d'activité</label>
+          <select id="ent-secteur">
+            <option value="">-- Sélectionner --</option>
+            <option>Commerce / Vente au détail</option>
+            <option>Restauration / Alimentation</option>
+            <option>Artisanat / Couture / Mode</option>
+            <option>Beauté / Bien-être / Coiffure</option>
+            <option>BTP / Décoration / Immobilier</option>
+            <option>Transport / Logistique</option>
+            <option>Santé / Pharmacie</option>
+            <option>Éducation / Formation</option>
+            <option>Services professionnels / Conseil</option>
+            <option>Agriculture / Agro-alimentaire</option>
+            <option>Technologie / Digital</option>
+            <option>Tourisme / Hôtellerie</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label">Ville / Pays</label>
+          <input type="text" id="ent-ville" placeholder="Ex: Dakar, Abidjan, Conakry...">
+        </div>
+        <div class="form-field">
+          <label class="field-label">Nombre d'employés</label>
+          <select id="ent-effectif">
+            <option value="">-- Sélectionner --</option>
+            <option>1 (solo / auto-entrepreneur)</option>
+            <option>2 – 5</option>
+            <option>6 – 15</option>
+            <option>16 – 50</option>
+            <option>50+</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label">Ancienneté de l'entreprise</label>
+          <select id="ent-age">
+            <option value="">-- Sélectionner --</option>
+            <option>Moins de 1 an</option>
+            <option>1 – 3 ans</option>
+            <option>3 – 7 ans</option>
+            <option>Plus de 7 ans</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label">Budget marketing mensuel</label>
+          <select id="ent-budget">
+            <option value="">-- Sélectionner --</option>
+            <option>0 FCFA (aucun)</option>
+            <option>Moins de 50 000 FCFA</option>
+            <option>50 000 – 150 000 FCFA</option>
+            <option>150 000 – 500 000 FCFA</option>
+            <option>Plus de 500 000 FCFA</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:.75rem">
+        <div class="form-field">
+          <label class="field-label">Canal de vente principal actuel</label>
+          <select id="ent-canal">
+            <option value="">-- Sélectionner --</option>
+            <option>Bouche à oreille uniquement</option>
+            <option>Vitrine physique / passage en rue</option>
+            <option>WhatsApp personnel</option>
+            <option>Réseaux sociaux (Facebook, Instagram...)</option>
+            <option>Site web</option>
+            <option>Marché / Foire</option>
+            <option>Mix de plusieurs canaux</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label">Nom du responsable rencontré</label>
+          <input type="text" id="ent-contact" placeholder="Prénom Nom — Fonction">
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <div style="font-size:13px;color:var(--color-text-secondary)">8 modules · ~1h30 · Score sur 100</div>
+      <button class="btn btn-primary" onclick="startDiag()">Démarrer le diagnostic →</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN MODULE -->
+  <div class="screen" id="s-module">
+    <div style="margin-bottom:1.5rem">
+      <div class="mod-title" id="mod-title"></div>
+      <div class="mod-sub" id="mod-sub"></div>
+    </div>
+    <div id="questions-wrap"></div>
+    <div class="nav-row">
+      <button class="btn" id="btn-prev" onclick="prevMod()">← Précédent</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextMod()">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN RÉSULTATS -->
+  <div class="screen" id="s-results">
+
+    <div class="results-hero">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:.5rem" id="res-entnom"></div>
+      <div>
+        <span class="score-big" id="res-score"></span>
+        <span class="score-denom"> / 100</span>
+      </div>
+      <div class="niveau-badge" id="res-badge"></div>
+      <div class="niveau-desc" id="res-desc"></div>
+    </div>
+
+    <div class="section-title">Score par module</div>
+    <div class="mod-scores-grid" id="mod-scores-grid"></div>
+
+    <div class="section-title">Analyse radar — Maturité digitale</div>
+    <div class="radar-wrap">
+      <canvas id="radar-canvas" width="460" height="340"></canvas>
+    </div>
+
+    <div class="section-title">Recommandations prioritaires</div>
+    <div id="recos-wrap"></div>
+
+    <div class="section-title">Plan d'action du stagiaire — 8 semaines</div>
+    <div id="plan-wrap"></div>
+
+    <div class="section-title">KPIs à mesurer — J0 & J+60</div>
+    <div style="overflow-x:auto">
+      <table class="kpi-table">
+        <thead>
+          <tr>
+            <th>Indicateur</th>
+            <th>Valeur J0 (début)</th>
+            <th>Valeur J+60 (fin)</th>
+          </tr>
+        </thead>
+        <tbody id="kpi-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Observations libres</div>
+    <div class="card">
+      <div class="form-field" style="margin-bottom:.75rem">
+        <label class="field-label">Points forts identifiés</label>
+        <textarea id="obs-forts" placeholder="Ce que l'entreprise fait déjà bien en digital..."></textarea>
+      </div>
+      <div class="form-field" style="margin-bottom:.75rem">
+        <label class="field-label">Freins et contraintes</label>
+        <textarea id="obs-freins" placeholder="Budget limité, résistance au changement, accès internet, outils..."></textarea>
+      </div>
+      <div class="form-field">
+        <label class="field-label">Opportunités business détectées</label>
+        <textarea id="obs-oppos" placeholder="Ce que l'entreprise pourrait exploiter rapidement avec le bon appui..."></textarea>
+      </div>
+    </div>
+
+    <div class="section-title">Signature</div>
+    <div class="card">
+      <div class="sign-grid">
+        <div class="form-field">
+          <label class="field-label">Nom du stagiaire</label>
+          <input type="text" id="sig-stagiaire" placeholder="">
+        </div>
+        <div class="form-field">
+          <label class="field-label">Date du diagnostic</label>
+          <input type="date" id="sig-date">
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="editAnswers()">← Modifier les réponses</button>
+      <button class="btn btn-primary" onclick="window.print()">Imprimer / Exporter PDF</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const MODULES = [
+  {
+    id:"presence",
+    title:"Module 1 — Présence & identité en ligne",
+    sub:"Évalue si l'entreprise est trouvable et crédible sur internet. C'est le socle de toute stratégie digitale : sans présence visible, tout le reste est inutile.",
+    maxScore:15,
+    questions:[
+      {
+        id:"site_existe",
+        text:"L'entreprise possède-t-elle un site web ?",
+        hint:"Cherchez le nom de l'entreprise sur Google. Y a-t-il un site ? Testez-le sur mobile.",
+        max:5,
+        labels:["0 — Aucun site, rien en ligne","1 — Lien mort ou page en construction abandonnée","2 — Site existe mais très incomplet ou non mis à jour","3 — Site fonctionnel avec informations de base et contact","4 — Site complet avec contact, produits/services, photos","5 — Site professionnel, responsive, rapide, régulièrement mis à jour"]
+      },
+      {
+        id:"gmb",
+        text:"L'entreprise a-t-elle une fiche Google My Business (Google Maps) ?",
+        hint:"Recherchez le nom sur Google Maps. Y a-t-il une fiche avec photos, horaires, adresse et avis clients ?",
+        max:5,
+        labels:["0 — Aucune fiche Google, introuvable sur Maps","1 — Fiche générée automatiquement mais non revendiquée","2 — Fiche revendiquée mais incomplète (pas de photos, horaires manquants)","3 — Fiche complète sans photos ou sans avis","4 — Fiche complète avec photos et quelques avis (3+)","5 — Fiche optimisée, photos récentes, +10 avis, réponses aux commentaires"]
+      },
+      {
+        id:"coherence",
+        text:"La présence en ligne est-elle cohérente (même nom, même logo, même visuels partout) ?",
+        hint:"Comparez Facebook, Instagram, site web et GMB. Le nom, le logo et les couleurs sont-ils identiques ?",
+        max:5,
+        labels:["0 — Aucune cohérence, profils disparates ou contradictoires","1 — Présences en ligne sans lien entre elles","2 — Nom cohérent mais visuels très différents","3 — Cohérence partielle, quelques éléments harmonisés","4 — Bonne cohérence globale, identité reconnaissable","5 — Identité visuelle forte et uniforme sur tous les canaux"]
+      }
+    ]
+  },
+  {
+    id:"rs",
+    title:"Module 2 — Réseaux sociaux",
+    sub:"Analyse la présence, l'activité et l'efficacité sur les plateformes sociales. En Afrique de l'Ouest, Facebook, Instagram et WhatsApp sont prioritaires. TikTok monte fortement.",
+    maxScore:20,
+    questions:[
+      {
+        id:"rs_presence",
+        text:"Sur quelles plateformes l'entreprise est-elle présente avec une page professionnelle ?",
+        hint:"Cherchez le nom sur Facebook, Instagram, TikTok, LinkedIn. La page est-elle 'Business' ou juste un profil personnel ?",
+        max:4,
+        labels:["0 — Aucune présence sur les réseaux sociaux","1 — 1 plateforme avec une page basique","2 — 2 plateformes actives avec pages configurées","3 — 3 plateformes bien configurées avec infos complètes","4 — 4+ plateformes avec pages professionnelles complètes et cohérentes"]
+      },
+      {
+        id:"rs_freq",
+        text:"Quelle est la fréquence de publication ?",
+        hint:"Regardez les 20 dernières publications. Quand date la dernière ? Il y a une semaine, un mois, 6 mois ?",
+        max:5,
+        labels:["0 — Jamais publié ou compte complètement abandonné","1 — Moins d'1 post par mois","2 — 1 à 3 posts par mois","3 — 1 à 2 posts par semaine","4 — 3 à 5 posts par semaine","5 — Publication quotidienne ou quasi-quotidienne, contenu varié"]
+      },
+      {
+        id:"rs_qualite",
+        text:"Quelle est la qualité du contenu publié (visuels, textes, messages clés) ?",
+        hint:"Regardez les 10 derniers posts. Photos nettes ? Texte sans fautes ? Y a-t-il un message clair ou un appel à l'action ?",
+        max:5,
+        labels:["0 — Aucun contenu ou contenu indigne","1 — Photos floues, textes approximatifs, sans message","2 — Contenu correct mais sans stratégie ni cohérence","3 — Bon contenu mais irrégulier, pas de fil conducteur","4 — Contenu de qualité, messages engageants, quelques appels à l'action","5 — Contenu professionnel, storytelling maîtrisé, CTA clairs, format adapté par plateforme"]
+      },
+      {
+        id:"rs_engage",
+        text:"Quel est le niveau d'engagement de la communauté ?",
+        hint:"Regardez les likes, commentaires, partages sur les 5 derniers posts. La communauté réagit-elle ? Y a-t-il des questions auxquelles on répond ?",
+        max:3,
+        labels:["0 — Zéro interaction sur tous les posts","1 — Quelques likes seulement, pas de commentaires","2 — Commentaires occasionnels, partages rares, réponses sporadiques","3 — Communauté active, échanges réguliers, partages fréquents, réponses rapides"]
+      },
+      {
+        id:"rs_ads",
+        text:"L'entreprise utilise-t-elle la publicité payante (Facebook Ads, Boost de posts, TikTok Ads...) ?",
+        hint:"Demandez directement : 'Avez-vous déjà payé pour booster un post ou faire une campagne publicitaire en ligne ?'",
+        max:3,
+        labels:["0 — Jamais essayé, ne connaît pas le concept","1 — A essayé 1 ou 2 fois un boost sans méthode ni suivi","2 — Fait des boosts occasionnels sans analyse des résultats","3 — Campagnes régulières avec ciblage précis et analyse des résultats"]
+      }
+    ]
+  },
+  {
+    id:"contenu",
+    title:"Module 3 — Stratégie de contenu",
+    sub:"Évalue la capacité à produire un contenu régulier, pertinent et attrayant. Le contenu est le carburant de toute présence digitale.",
+    maxScore:15,
+    questions:[
+      {
+        id:"cont_strategie",
+        text:"L'entreprise a-t-elle une stratégie de contenu, même informelle ?",
+        hint:"Demandez : 'Comment décidez-vous de ce que vous publiez ? Y a-t-il un planning ? Quelqu'un est-il responsable de publier ?'",
+        max:5,
+        labels:["0 — Aucune réflexion sur le contenu, publications au hasard","1 — Publications selon l'humeur du moment, sans logique","2 — Quelques idées récurrentes mais non formalisées","3 — Thématiques définies mais pas de planning écrit","4 — Calendrier éditorial informel utilisé régulièrement","5 — Stratégie documentée, calendrier mensuel, lignes éditoriales claires, responsable désigné"]
+      },
+      {
+        id:"cont_visuel",
+        text:"Qualité des visuels et cohérence de la charte graphique",
+        hint:"Les publications utilisent-elles les mêmes couleurs et polices ? Y a-t-il un logo présent ? Est-ce que Canva ou un outil similaire est utilisé ?",
+        max:5,
+        labels:["0 — Aucune attention aux visuels, photos quelconques","1 — Photos téléphone non retouchées, pas de cohérence","2 — Quelques efforts graphiques mais très inégaux","3 — Visuels corrects, début de cohérence de couleurs","4 — Bonne cohérence visuelle, templates utilisés régulièrement","5 — Charte graphique formelle respectée, visuels professionnels, identité forte et reconnaissable"]
+      },
+      {
+        id:"cont_video",
+        text:"L'entreprise produit-elle des vidéos courtes, Reels ou Stories ?",
+        hint:"Les vidéos génèrent en moyenne 3x plus d'engagement que les photos. Regardez si des vidéos ou reels sont présents.",
+        max:5,
+        labels:["0 — Aucune vidéo, jamais","1 — 1 ou 2 vidéos publiées sporadiquement","2 — Stories occasionnelles, vidéos rares","3 — Reels ou vidéos publiées régulièrement (1/semaine)","4 — Format vidéo intégré à la stratégie, qualité correcte","5 — Vidéos courtes engageantes, narration maîtrisée, fort taux de vues et partages"]
+      }
+    ]
+  },
+  {
+    id:"ecom",
+    title:"Module 4 — E-commerce & vente en ligne",
+    sub:"Mesure la capacité à transformer la présence digitale en ventes concrètes. WhatsApp Business est la porte d'entrée principale en Afrique de l'Ouest.",
+    maxScore:15,
+    questions:[
+      {
+        id:"ecom_commande",
+        text:"Est-il possible de commander ou d'acheter en ligne auprès de cette entreprise ?",
+        hint:"Essayez vous-même. Y a-t-il un bouton de commande, un formulaire, un lien WhatsApp ou une boutique Facebook ?",
+        max:5,
+        labels:["0 — Impossible de commander en ligne, aucun canal digital d'achat","1 — On peut écrire sur WhatsApp mais le processus est confus","2 — Commandes acceptées par message sans processus standardisé","3 — Processus simple et clair : message → confirmation → paiement","4 — WhatsApp Business configuré avec catalogue produits","5 — Boutique en ligne fonctionnelle, paiement intégré, ou présence active sur marketplace"]
+      },
+      {
+        id:"ecom_marketplace",
+        text:"L'entreprise est-elle présente sur des marketplaces locales ou régionales ?",
+        hint:"Vérifiez sur Jumia, CoinAfrique, Jiji, Tonaton selon le pays. Y a-t-il un profil vendeur actif ?",
+        max:5,
+        labels:["0 — Aucune présence sur les marketplaces","1 — Connaissance des plateformes mais aucune inscription","2 — Compte créé mais inactif ou sans produits","3 — Présent mais catalogue incomplet (moins de 10 produits)","4 — Catalogue actif sur 1-2 marketplaces avec photos et descriptions","5 — Présence multi-plateformes, avis clients positifs, ventes régulières via marketplaces"]
+      },
+      {
+        id:"ecom_whatsapp",
+        text:"WhatsApp Business est-il utilisé de façon professionnelle ?",
+        hint:"Vérifiez : est-ce WhatsApp Business (pas la version standard) ? Y a-t-il un catalogue, un message automatique de bienvenue, une description business ?",
+        max:5,
+        labels:["0 — WhatsApp personnel uniquement, aucune configuration business","1 — Numéro WhatsApp communiqué mais version standard","2 — WhatsApp Business installé mais non configuré","3 — Profil business configuré avec quelques produits au catalogue","4 — Catalogue complet, message automatique de bienvenue, lien direct partagé","5 — Utilisation avancée : broadcast, catalogue complet, statuts produits réguliers, réponses rapides"]
+      }
+    ]
+  },
+  {
+    id:"seo",
+    title:"Module 5 — Visibilité & réputation (SEO local)",
+    sub:"Évalue si les clients potentiels peuvent trouver l'entreprise via Google et si l'image en ligne est positive. La réputation digitale influence directement les ventes.",
+    maxScore:15,
+    questions:[
+      {
+        id:"seo_google",
+        text:"L'entreprise apparaît-elle sur Google quand on cherche son activité dans sa ville ?",
+        hint:"Faites le test en direct : cherchez 'coiffure Dakar Plateau', 'boulangerie Abidjan Cocody', 'tailleur Conakry'. L'entreprise apparaît-elle ?",
+        max:5,
+        labels:["0 — Introuvable sur Google même en cherchant le nom exact","1 — Apparaît seulement si on tape le nom exact de l'entreprise","2 — Apparaît pour le nom, mais pas pour le type d'activité","3 — Apparaît sur 2-3 requêtes pertinentes (ville + activité)","4 — Bonne visibilité locale sur les principales recherches","5 — Première page Google sur plusieurs requêtes, position dominante localement"]
+      },
+      {
+        id:"seo_avis",
+        text:"Combien d'avis Google/Facebook l'entreprise a-t-elle et quelle est leur qualité ?",
+        hint:"Comptez les avis sur Google Maps et Facebook. Quelle est la note moyenne ? Y a-t-il des réponses aux avis négatifs ?",
+        max:5,
+        labels:["0 — Aucun avis nulle part","1 — 1 ou 2 avis anciens sans réponse","2 — Quelques avis mixtes, aucune réponse de l'entreprise","3 — 5 à 10 avis majoritairement positifs, quelques réponses","4 — +10 avis, note 4+ étoiles, réponses aux commentaires","5 — +20 avis, note 4.5+, réponses soignées à tous les avis, avis récents réguliers"]
+      },
+      {
+        id:"seo_annuaires",
+        text:"L'entreprise est-elle référencée dans des annuaires locaux ou professionnels ?",
+        hint:"Cherchez sur Yelp, Pages Jaunes locale, annuaires sectoriels, groupes Facebook de quartier, répertoires de la chambre de commerce.",
+        max:5,
+        labels:["0 — Non référencée nulle part en dehors des réseaux sociaux","1 — 1 mention dans un annuaire par hasard","2 — 2 à 3 mentions en ligne, souvent avec informations incomplètes","3 — Présente dans les principaux annuaires du secteur","4 — Bien référencée localement avec informations cohérentes","5 — Présence complète et cohérente dans tous les annuaires pertinents"]
+      }
+    ]
+  },
+  {
+    id:"data",
+    title:"Module 6 — Données, outils & pilotage",
+    sub:"Mesure la capacité à analyser les actions, comprendre les résultats et prendre des décisions basées sur des données concrètes. C'est ce qui distingue une stratégie digitale professionnelle d'une présence au hasard.",
+    maxScore:15,
+    questions:[
+      {
+        id:"data_analytics",
+        text:"L'entreprise utilise-t-elle des outils d'analyse (Google Analytics, Meta Insights, etc.) ?",
+        hint:"Demandez : 'Comment savez-vous si vos publications fonctionnent ? Regardez-vous des statistiques quelque part ?' Proposez de montrer Meta Insights ensemble.",
+        max:5,
+        labels:["0 — Aucun outil d'analyse, aucun suivi","1 — Regarde parfois les likes mais sans analyser","2 — Consulte Meta Insights occasionnellement","3 — Consulte régulièrement les insights de base","4 — Suit des métriques clés (portée, engagement, clics, conversions)","5 — Tableau de bord mensuel, Google Analytics installé, décisions prises grâce aux données"]
+      },
+      {
+        id:"data_crm",
+        text:"L'entreprise dispose-t-elle d'une base de données clients organisée ?",
+        hint:"Demandez : 'Avez-vous la liste de vos clients réguliers avec leurs contacts ? Comment faites-vous pour les recontacter ?'",
+        max:5,
+        labels:["0 — Aucune liste, tout est dans la mémoire du gérant","1 — Quelques contacts éparpillés dans le téléphone","2 — Liste Excel ou carnet papier non structuré","3 — Base de données basique mais utilisée (Excel structuré)","4 — CRM simple ou liste avec segmentation (nouveaux, réguliers, VIP)","5 — CRM actif avec historique d'achats, segmentation, utilisé pour toutes les campagnes"]
+      },
+      {
+        id:"data_perf",
+        text:"L'entreprise mesure-t-elle les résultats concrets de ses actions marketing ?",
+        hint:"Demandez : 'Après une campagne Facebook ou un post produit, savez-vous si ça a généré des ventes ou des contacts ?'",
+        max:5,
+        labels:["0 — Aucun suivi des résultats business","1 — Impression subjective ('ça a l'air d'avoir marché') sans données","2 — Note informellement quelques résultats","3 — Compare les périodes d'activité marketing avec les ventes","4 — Relie clairement les actions marketing aux ventes ou leads","5 — Reporting mensuel structuré, ROI calculé, décisions basées sur les résultats"]
+      }
+    ]
+  },
+  {
+    id:"email",
+    title:"Module 7 — Communication directe & fidélisation",
+    sub:"Évalue les outils de communication directe avec les clients pour fidéliser et réactiver. En Afrique de l'Ouest, WhatsApp Broadcast et SMS sont souvent plus efficaces que l'email.",
+    maxScore:10,
+    questions:[
+      {
+        id:"email_liste",
+        text:"L'entreprise a-t-elle une liste de contacts clients pour communiquer directement ?",
+        hint:"Demandez : 'Avez-vous les numéros ou emails de vos clients ? Leur envoyez-vous des messages ou newsletters ?'",
+        max:5,
+        labels:["0 — Aucune liste de contacts clients","1 — Quelques contacts récupérés au hasard mais jamais utilisés","2 — Liste informelle, messages manuels très rares","3 — Communication directe occasionnelle (promotions, événements)","4 — Communication régulière mensuelle avec bonne réactivité des clients","5 — Email ou SMS marketing structuré, segmenté, taux d'ouverture suivi, automatisations"]
+      },
+      {
+        id:"email_sms",
+        text:"L'entreprise utilise-t-elle le SMS marketing ou WhatsApp Broadcast ?",
+        hint:"Demandez : 'Avez-vous déjà envoyé un message WhatsApp à tous vos clients en même temps ? Ou un SMS groupé pour une promotion ?'",
+        max:5,
+        labels:["0 — Jamais, ne connaît pas le concept","1 — Envois WhatsApp manuels à quelques contacts","2 — Broadcast WhatsApp occasionnel (moins d'1 fois par mois)","3 — Broadcast régulier pour promotions et actualités","4 — Campagnes SMS ou WhatsApp structurées avec message ciblé","5 — SMS + WhatsApp broadcast combinés, messages personnalisés, automatisations en place"]
+      }
+    ]
+  },
+  {
+    id:"strategie",
+    title:"Module 8 — Vision stratégique & capacité de collaboration",
+    sub:"Évalue la maturité du dirigeant, sa compréhension du digital et sa capacité réelle à travailler avec le stagiaire. Un stage réussi dépend autant de l'entreprise que du stagiaire.",
+    maxScore:10,
+    questions:[
+      {
+        id:"strat_vision",
+        text:"Le dirigeant a-t-il une vision claire de ce qu'il veut obtenir grâce au marketing digital ?",
+        hint:"Demandez : 'Qu'est-ce que vous espérez concrètement à la fin des 2 mois ? Plus de clients ? Plus de notoriété ? Vendre en ligne ?' Évaluez la précision de la réponse.",
+        max:5,
+        labels:["0 — Aucune idée, accepte le stage parce que c'est gratuit","1 — Vague désir de 'visibilité' sans objectif précis","2 — Quelques objectifs informulés, pas de priorité claire","3 — Objectif clair (ex: +50 abonnés/mois, vendre sur WhatsApp) mais sans plan","4 — Objectif SMART, disponibilité confirmée, budget réservé","5 — Vision stratégique précise, KPIs définis, budget alloué, engagement total du dirigeant"]
+      },
+      {
+        id:"strat_dispo",
+        text:"Disponibilité réelle et engagement du dirigeant pour la collaboration avec le stagiaire",
+        hint:"Demandez : 'Combien d'heures par semaine pouvez-vous consacrer au travail avec le stagiaire ? Pouvez-vous valider des contenus dans les 24h ?'",
+        max:5,
+        labels:["0 — Délègue tout, jamais disponible, veut des résultats sans s'impliquer","1 — Disponible seulement en cas d'urgence","2 — 1 à 2 heures par semaine, communication difficile","3 — 3 à 4 heures par semaine, bonne communication, validation rapide","4 — Très impliqué, partage l'information librement, valide rapidement les contenus","5 — Partenaire actif du stage, ouvre son réseau, soutient le stagiaire, célèbre les progrès"]
+      }
+    ]
+  }
+];
+
+const NIVEAUX = [
+  {min:0,max:29,label:"Débutant absolu",color:"#E74C3C",bg:"#FADBD8",desc:"L'entreprise n'a quasiment aucune présence digitale. Le stagiaire devra construire les bases de zéro : fiche Google My Business, page Facebook, WhatsApp Business. Priorité absolue à la visibilité."},
+  {min:30,max:49,label:"Débutant actif",color:"#E67E22",bg:"#FDEBD0",desc:"Quelques outils existent mais sont mal configurés ou abandonnés. Le stagiaire activera et structurera l'existant avant d'ajouter de nouveaux canaux. L'enjeu est la régularité."},
+  {min:50,max:69,label:"Intermédiaire",color:"#2E86AB",bg:"#D6EAF8",desc:"Présence réelle mais sans stratégie cohérente ni mesure de résultats. Le stagiaire apportera structure, qualité de contenu et premiers indicateurs de performance."},
+  {min:70,max:84,label:"Avancé",color:"#27AE60",bg:"#D5F5E3",desc:"Bonne maturité digitale globale. Le stagiaire optimisera les outils existants, lancera des campagnes publicitaires payantes et installera des automatisations."},
+  {min:85,max:100,label:"Expert",color:"#1A3C6B",bg:"#D0E8F5",desc:"L'entreprise a une vraie stratégie digitale en place. Le stagiaire travaillera sur l'optimisation avancée, le ROI, la mise à l'échelle et les canaux émergents."},
+];
+
+const RECOS = [
+  {id:"gmb_create",condition:s=>s.gmb<=1,priority:"urgent",text:"Créer et optimiser la fiche Google My Business. C'est gratuit, visible immédiatement sur Google Maps et c'est la première chose que cherchent les clients locaux.",semaine:"S1"},
+  {id:"site_create",condition:s=>s.site_existe<=1,priority:"urgent",text:"Créer un site vitrine simple (Wix ou WordPress) avec les informations essentielles, photos, tarifs et formulaire de contact.",semaine:"S1-S2"},
+  {id:"fb_page",condition:s=>s.rs_presence<=1,priority:"urgent",text:"Créer une Page Facebook Business complète : photo de profil professionnelle, photo de couverture, description de l'activité, horaires, site web et coordonnées.",semaine:"S1"},
+  {id:"whatsapp_biz",condition:s=>s.ecom_whatsapp<=1,priority:"urgent",text:"Installer et configurer WhatsApp Business avec profil professionnel, catalogue produits illustré, message de bienvenue automatique et lien direct partageable.",semaine:"S1"},
+  {id:"coherence",condition:s=>s.coherence<=2,priority:"urgent",text:"Harmoniser la présence en ligne : même nom, même logo, mêmes couleurs sur tous les profils. Créer un mini kit graphique avec Canva.",semaine:"S1-S2"},
+  {id:"content_plan",condition:s=>s.cont_strategie<=2,priority:"important",text:"Créer un calendrier éditorial mensuel avec 3 piliers de contenu : produits/services (50%), coulisses et humain (30%), avis clients et témoignages (20%).",semaine:"S2-S3"},
+  {id:"visuel_charte",condition:s=>s.cont_visuel<=2,priority:"important",text:"Créer une charte graphique simple sur Canva (palette de 3 couleurs, 2 polices, logo) et 5 à 10 templates réutilisables pour les publications.",semaine:"S2"},
+  {id:"avis_google",condition:s=>s.seo_avis<=2,priority:"important",text:"Mettre en place une routine de collecte d'avis Google. Former le gérant à demander systématiquement un avis aux clients satisfaits.",semaine:"S3-S4"},
+  {id:"analytics",condition:s=>s.data_analytics<=1,priority:"important",text:"Configurer Google Analytics sur le site et paramétrer Meta Business Suite. Créer un tableau de bord mensuel simple avec 5 métriques clés.",semaine:"S3"},
+  {id:"video",condition:s=>s.cont_video<=1,priority:"important",text:"Lancer la production de vidéos courtes (Reels/TikTok). Même avec un téléphone, 1 vidéo par semaine génère en moyenne 3x plus d'engagement qu'une photo.",semaine:"S3-S4"},
+  {id:"ads",condition:s=>s.rs_ads<=1,priority:"important",text:"Lancer une première campagne publicitaire Facebook/Instagram avec un budget test de 15 000 à 30 000 FCFA. Ciblage géographique local sur la clientèle cible.",semaine:"S5-S6"},
+  {id:"marketplace",condition:s=>s.ecom_marketplace<=1,priority:"utile",text:"Créer un profil vendeur sur Jumia ou CoinAfrique. Lister les 5 produits/services les plus populaires avec photos de qualité et descriptions optimisées.",semaine:"S4-S5"},
+  {id:"crm",condition:s=>s.data_crm<=1,priority:"utile",text:"Créer une base de données clients sur Google Sheets avec : nom, numéro WhatsApp, produit acheté, date, statut. Utilisable pour tous les broadcast futurs.",semaine:"S4"},
+  {id:"broadcast",condition:s=>s.email_sms<=1,priority:"utile",text:"Mettre en place un système de broadcast WhatsApp structuré pour les promotions, nouveautés et événements. Former le gérant à l'utiliser seul.",semaine:"S6"},
+  {id:"seo_annuaires",condition:s=>s.seo_annuaires<=2,priority:"utile",text:"Référencer l'entreprise dans tous les annuaires locaux pertinents et s'assurer que les informations (nom, adresse, téléphone) sont identiques partout.",semaine:"S5"},
+  {id:"formation",condition:s=>s.strat_dispo>=3,priority:"utile",text:"Organiser 2 sessions de formation (3h chacune) pour le gérant sur les outils installés. Préparer des guides d'utilisation simples pour maintenir les actions après le stage.",semaine:"S7-S8"},
+];
+
+const KPIS = [
+  "Nb de vues sur GMB (Google Maps) / mois",
+  "Note moyenne Google (étoiles sur 5)",
+  "Nb d'abonnés Facebook",
+  "Nb d'abonnés Instagram",
+  "Taux d'engagement moyen Facebook (%)",
+  "Nb de publications / semaine",
+  "Nb de vidéos / mois",
+  "Nb d'avis Google",
+  "Nb de produits au catalogue WhatsApp",
+  "Nb de contacts dans la base clients",
+  "Trafic site web / mois (sessions)",
+  "Nb de leads / messages entrants par semaine",
+  "Nb de commandes en ligne / mois",
+  "Nb de campagnes publicitaires lancées",
+  "Budget publicitaire investi (FCFA)",
+  "Score de maturité digitale global (ce document)",
+];
+
+let currentMod = 0;
+let answers = {};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('prog-wrap').style.display = id === 's-module' ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+
+function startDiag() {
+  showScreen('s-module');
+  renderMod(0);
+}
+
+function renderDots() {
+  const wrap = document.getElementById('mod-dots');
+  wrap.innerHTML = MODULES.map((m, i) =>
+    `<div class="mod-dot ${i < currentMod ? 'done' : i === currentMod ? 'active' : ''}" title="${m.title}"></div>`
+  ).join('');
+}
+
+function renderMod(idx) {
+  currentMod = idx;
+  const mod = MODULES[idx];
+  const pct = Math.round((idx / MODULES.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `Module ${idx + 1} / ${MODULES.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('mod-title').textContent = mod.title;
+  document.getElementById('mod-sub').textContent = mod.sub;
+  document.getElementById('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = idx === MODULES.length - 1 ? 'Voir les résultats →' : 'Suivant →';
+  renderDots();
+
+  const wrap = document.getElementById('questions-wrap');
+  wrap.innerHTML = '';
+  mod.questions.forEach(q => {
+    const curVal = answers[mod.id] && answers[mod.id][q.id] !== undefined ? answers[mod.id][q.id] : -1;
+    const curObs = (answers[mod.id] && answers[mod.id][q.id + '_obs']) || '';
+    let html = `<div class="q-block">
+      <div class="q-text">${q.text}</div>
+      <div class="q-hint">${q.hint}</div>
+      <div class="score-row">`;
+    for (let i = 0; i <= q.max; i++) {
+      html += `<button class="score-btn ${curVal === i ? 'sel' : ''}" onclick="setScore('${mod.id}','${q.id}',${i},this)">${i}</button>`;
+    }
+    html += `</div>`;
+    if (q.labels) {
+      html += `<div class="score-labels">`;
+      q.labels.forEach((l, i) => {
+        html += `<div class="score-label-item ${curVal === i ? 'highlighted' : ''}">${l}</div>`;
+      });
+      html += `</div>`;
+    }
+    html += `<div class="obs-label">Observation (optionnel)</div>
+      <input type="text" class="obs-input" placeholder="Note de contexte terrain..." value="${curObs}" 
+        style="width:100%;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:7px 10px;font-size:13px;background:var(--color-bg);color:var(--color-text-primary)"
+        onchange="setObs('${mod.id}','${q.id}_obs',this.value)">
+    </div>`;
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    wrap.appendChild(div);
+  });
+}
+
+function setScore(modId, qId, val, btn) {
+  if (!answers[modId]) answers[modId] = {};
+  answers[modId][qId] = val;
+  const row = btn.closest('.score-row');
+  row.querySelectorAll('.score-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const block = btn.closest('.q-block');
+  block.querySelectorAll('.score-label-item').forEach((el, i) => {
+    el.classList.toggle('highlighted', i === val);
+  });
+}
+
+function setObs(modId, qId, val) {
+  if (!answers[modId]) answers[modId] = {};
+  answers[modId][qId] = val;
+}
+
+function prevMod() { if (currentMod > 0) { renderMod(currentMod - 1); window.scrollTo(0,0); } }
+
+function nextMod() {
+  if (currentMod < MODULES.length - 1) {
+    renderMod(currentMod + 1);
+    window.scrollTo(0, 0);
+  } else {
+    showResults();
+  }
+}
+
+function editAnswers() {
+  showScreen('s-module');
+  renderMod(0);
+}
+
+function calcScores() {
+  let total = 0;
+  const byMod = {};
+  const flat = {};
+  MODULES.forEach(mod => {
+    let modScore = 0;
+    mod.questions.forEach(q => {
+      const v = (answers[mod.id] && answers[mod.id][q.id] !== undefined) ? answers[mod.id][q.id] : 0;
+      modScore += v;
+      flat[q.id] = v;
+    });
+    byMod[mod.id] = { score: modScore, max: mod.maxScore, pct: Math.round((modScore / mod.maxScore) * 100) };
+    total += modScore;
+  });
+  return { total, byMod, flat };
+}
+
+function getNiveau(score) {
+  return NIVEAUX.find(n => score >= n.min && score <= n.max) || NIVEAUX[0];
+}
+
+function drawRadar(scores) {
+  const canvas = document.getElementById('radar-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2 + 10;
+  const r = Math.min(W, H) * 0.36;
+  const n = MODULES.length;
+
+  const shortLabels = ['Présence web','Réseaux sociaux','Contenu','E-commerce','SEO local','Data & outils','Comm. directe','Stratégie'];
+
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.09)';
+  const textColor = isDark ? 'rgba(220,220,220,0.8)' : '#555';
+
+  ctx.clearRect(0, 0, W, H);
+
+  for (let ring = 1; ring <= 5; ring++) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+      const rr = (ring / 5) * r;
+      const x = cx + rr * Math.cos(angle);
+      const y = cy + rr * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = ring === 5 ? 1.5 : 1;
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < n; i++) {
+    const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  MODULES.forEach((mod, i) => {
+    const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const pct = scores.byMod[mod.id].pct / 100;
+    const x = cx + r * pct * Math.cos(angle);
+    const y = cy + r * pct * Math.sin(angle);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(26,60,107,0.18)';
+  ctx.fill();
+  ctx.strokeStyle = '#1A3C6B';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  MODULES.forEach((mod, i) => {
+    const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const pct = scores.byMod[mod.id].pct / 100;
+    const x = cx + r * pct * Math.cos(angle);
+    const y = cy + r * pct * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#1A3C6B';
+    ctx.fill();
+
+    const dist = r + 32;
+    const lx = cx + dist * Math.cos(angle);
+    const ly = cy + dist * Math.sin(angle);
+    ctx.fillStyle = textColor;
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = Math.cos(angle) > 0.15 ? 'left' : Math.cos(angle) < -0.15 ? 'right' : 'center';
+    ctx.textBaseline = Math.sin(angle) > 0.3 ? 'top' : Math.sin(angle) < -0.3 ? 'bottom' : 'middle';
+    ctx.fillText(shortLabels[i], lx, ly);
+  });
+}
+
+function showResults() {
+  showScreen('s-results');
+  const scores = calcScores();
+  const niv = getNiveau(scores.total);
+  const recos = RECOS.filter(r => r.condition(scores.flat));
+
+  document.getElementById('res-entnom').textContent =
+    (document.getElementById('ent-nom').value || 'Entreprise') + ' — Rapport de diagnostic marketing digital';
+  document.getElementById('res-score').textContent = scores.total;
+  const badge = document.getElementById('res-badge');
+  badge.textContent = niv.label;
+  badge.style.background = niv.bg;
+  badge.style.color = niv.color;
+  badge.style.border = `1px solid ${niv.color}`;
+  document.getElementById('res-desc').textContent = niv.desc;
+
+  const grid = document.getElementById('mod-scores-grid');
+  grid.innerHTML = MODULES.map(mod => {
+    const ms = scores.byMod[mod.id];
+    const barColor = ms.pct >= 70 ? '#27AE60' : ms.pct >= 40 ? '#E67E22' : '#E74C3C';
+    const shortName = mod.title.replace(/Module \d+ — /, '');
+    return `<div class="ms-card">
+      <div class="ms-name">${shortName}</div>
+      <div class="ms-score">${ms.score}<span style="font-size:12px;font-weight:400;color:var(--color-text-secondary)"> / ${ms.max}</span></div>
+      <div class="ms-bar"><div class="ms-fill" style="width:${ms.pct}%;background:${barColor}"></div></div>
+    </div>`;
+  }).join('');
+
+  setTimeout(() => drawRadar(scores), 150);
+
+  const recoWrap = document.getElementById('recos-wrap');
+  const labels = {
+    urgent: 'Action urgente — à lancer en semaine 1-2',
+    important: 'Action importante — semaine 2-5',
+    utile: 'Amélioration recommandée — semaine 5-8'
+  };
+  recoWrap.innerHTML = ['urgent', 'important', 'utile'].map(p => {
+    const items = recos.filter(r => r.priority === p);
+    if (!items.length) return '';
+    return items.map(r => `<div class="reco-block ${r.priority}">
+      <div class="reco-tag">${labels[r.priority]}</div>
+      <div class="reco-text">${r.text}</div>
+    </div>`).join('');
+  }).join('');
+
+  if (!recos.length) recoWrap.innerHTML = '<p style="font-size:13px;color:var(--color-text-secondary);font-style:italic">Excellent niveau de maturité. Focus sur l\'optimisation avancée et la mise à l\'échelle.</p>';
+
+  const planItems = [
+    {
+      sem: 'S1 – S2', focus: 'Fondations digitales',
+      actions: recos.filter(r => r.priority === 'urgent').map(r => r.text.split('.')[0]).slice(0, 4)
+    },
+    {
+      sem: 'S3 – S4', focus: 'Activation & contenu',
+      actions: recos.filter(r => r.priority === 'important').map(r => r.text.split('.')[0]).slice(0, 4)
+    },
+    {
+      sem: 'S5 – S6', focus: 'Croissance & optimisation',
+      actions: recos.filter(r => r.priority === 'utile').map(r => r.text.split('.')[0]).slice(0, 4)
+    },
+    {
+      sem: 'S7 – S8', focus: 'Bilan & transmission',
+      actions: [
+        'Mesurer tous les KPIs et calculer la progression J0 → J+60',
+        'Former le gérant à l\'utilisation autonome de tous les outils installés',
+        'Préparer les guides d\'utilisation pour la continuité après le stage',
+        'Remettre le rapport final complet à l\'entreprise'
+      ]
+    },
+  ];
+
+  document.getElementById('plan-wrap').innerHTML = planItems.map(p => `
+    <div class="plan-item">
+      <div class="plan-header">
+        <span class="plan-sem">${p.sem}</span>
+        <span class="plan-focus">${p.focus}</span>
+      </div>
+      <ul class="plan-actions">
+        ${p.actions.length ? p.actions.map(a => `<li>${a}</li>`).join('') : '<li style="color:var(--color-text-secondary);font-style:italic">Aucune action prioritaire dans cette phase</li>'}
+      </ul>
+    </div>`).join('');
+
+  document.getElementById('kpi-tbody').innerHTML = KPIS.map(k =>
+    `<tr>
+      <td>${k}</td>
+      <td><input class="kpi-input" placeholder="—" type="text"></td>
+      <td><input class="kpi-input" placeholder="—" type="text"></td>
+    </tr>`
+  ).join('');
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('sig-date').value = today;
+}
+</script>
+</body>
+</html>
